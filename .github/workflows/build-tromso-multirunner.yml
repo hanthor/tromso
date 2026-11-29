@@ -102,6 +102,59 @@ jobs:
         freedesktop-sdk.bst:components/gdb.bst
         freedesktop-sdk.bst:components/_private/systemd-stage1.bst
         freedesktop-sdk.bst:components/glycin.bst
+        freedesktop-sdk.bst:components/desktop-file-utils.bst
+        kde-linux-deps/libtpms.bst
+        kde-linux-deps/pyscard.bst
+        kde-linux-deps/python-fido2.bst
+        kde-linux-deps/python-keyring.bst
+        kde-linux-deps/tesseract-data-eng.bst
+        kde-linux-deps/upower.bst
+        kde/apps/ark.bst
+        kde/apps/dolphin.bst
+        kde/apps/elisa.bst
+        kde/apps/gwenview.bst
+        kde/apps/kate.bst
+        kde/apps/kcalc.bst
+        kde/apps/kdeconnect.bst
+        kde/apps/okular.bst
+        kde/plasma/bluedevil.bst
+        kde/plasma/kactivitymanagerd.bst
+        kde/plasma/kdeplasma-addons.bst
+        kde/plasma/kinfocenter.bst
+        kde/plasma/kio-admin.bst
+        kde/plasma/konsole.bst
+        kde/plasma/kscreen.bst
+        kde/plasma/ksshaskpass.bst
+        kde/plasma/milou.bst
+        kde/plasma/plasma-integration.bst
+        kde/plasma/plasma-nm.bst
+        kde/plasma/plasma-pa.bst
+        kde/plasma/plasma-systemmonitor.bst
+        kde/plasma/qqc2-breeze-style.bst
+        kde/plasma/sddm.bst
+        kde/plasma/spectacle.bst
+        kde/plasma/xdg-desktop-portal-kde.bst
+        oci/integration/os-release.bst
+        sdk/adwaita-fonts.bst
+        sdk/blueprint-compiler.bst
+        sdk/gcr-3.bst
+        sdk/gjs.bst
+        sdk/gst-plugin-gtk4.bst
+        sdk/libdex.bst
+        sdk/libgee.bst
+        sdk/libglycin-gtk4.bst
+        sdk/libhandy.bst
+        sdk/libmanette.bst
+        sdk/libportal.bst
+        sdk/librice.bst
+        sdk/mozjs.bst
+        sdk/pinentry.bst
+        sdk/webkit2gtk-4.1.bst
+        sdk/yelp-xsl.bst
+      # Run 46251970695: build_final's 300-minute "Build Final Target" step hit
+      # its timeout (cancelled) while still building the elements above (the
+      # last, sdk/webkit2gtk-4.1, alone is hours): neither core nor the chunk
+      # CAS contained them. In core they are built once, resumed across runs.
       # That spine is well over a single job's worth of serial work at 2 cores,
       # so core will exhaust its budget for the first few runs. Its CAS is
       # pushed regardless (the push step is if: always()), so each run resumes
