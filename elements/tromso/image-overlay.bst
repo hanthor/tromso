@@ -41,4 +41,10 @@ config:
       mkdir -p "%{install-root}%{sysconfdir}"
       cp -r system_files/shared/etc/./ "%{install-root}%{sysconfdir}/"
     fi
+  # Aurora's bootc install config is not Tromso's: elements/oci/integration/
+  # bootc-config.bst owns /usr/lib/bootc/install. Aurora's 20-aurora.toml sets
+  # `enforce-container-sigpolicy`, which the bootc that Tromso ships (v1.15.1)
+  # rejects, so every `bootc install` from the image fails to parse its config
+  # (tunaOS run 46584398102).
+  - rm -f "%{install-root}%{prefix}/lib/bootc/install/20-aurora.toml"
   - "%{install-extra}"
