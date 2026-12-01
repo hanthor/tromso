@@ -23,4 +23,4 @@ sources:
 - kind: git_repo
   url: kde:frameworks/kcoreaddons.git
   track: master
-  ref: v6.25.0-rc1-21-gebb91dae25ecb10199878945bcd4d88658b6dd46
+  ref: v6.32.0-rc1-17-g9f08a6f99b8cdc3aee276b22396e3af302e99a35
