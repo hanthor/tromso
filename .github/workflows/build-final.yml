@@ -138,6 +138,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download and Merge CAS Chunks
+        id: merge
         env:
           MATRIX_KEYS: ${{ inputs.matrix_keys }}
           CACHE_KEYS: ${{ inputs.cache_keys }}
@@ -168,6 +169,15 @@ jobs:
             fi
             df -h /
           done
+
+          # What build_final itself built last time on main: the elements no
+          # chunk finished (207 of them, 159 min, in run 46425989670). They
+          # were thrown away with the CAS after checkout. The list is taken
+          # first, so the final archive below holds only build_final's work.
+          CAS_TRANSPORT="${HOME}/.cache/bst-ci/restore-$(sed -n 's/^BST_CI_COMMIT=//p' scripts/cas-restore-stream.sh)/scripts/cas_transport.py"
+          python3 "$CAS_TRANSPORT" snapshot ~/.cache/buildstream "$RUNNER_TEMP/merged-objects.list"
+          scripts/cas-restore-stream.sh "${BASE}-final:latest" \
+            || echo "no build_final CAS yet — it starts with the next main build"
           du -sh ~/.cache/buildstream
 
       # ── Remote execution (tuna-os/tromso#311) ─────────────────────────
@@ -222,6 +232,29 @@ jobs:
       - name: Remove CASD client credentials
         if: always()
         run: rm -f client.key client.crt
+
+      # Best effort, main only: a cache, never a deliverable. A failed or
+      # skipped push costs the next run rebuild time, not correctness.
+      - name: Push build_final CAS
+        if: always() && github.ref == 'refs/heads/main' && steps.merge.outcome == 'success'
+        continue-on-error: true
+        env:
+          CACHE_SUFFIX: ${{ inputs.cache_suffix }}
+        run: |
+          set -euo pipefail
+          CAS_TRANSPORT="${HOME}/.cache/bst-ci/restore-$(sed -n 's/^BST_CI_COMMIT=//p' scripts/cas-restore-stream.sh)/scripts/cas_transport.py"
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          python3 "$CAS_TRANSPORT" stop-builders "$BST2_IMAGE" "$GITHUB_WORKSPACE"
+          if python3 "$CAS_TRANSPORT" archive "$BST2_IMAGE" "$HOME/.cache/buildstream" \
+              "$GITHUB_WORKSPACE" cas-final.tar.zst \
+              --reserve-bytes $((2 * 1024 * 1024 * 1024)) \
+              --base-list "$RUNNER_TEMP/merged-objects.list"; then
+            ls -l cas-final.tar.zst
+            python3 "$CAS_TRANSPORT" push \
+              "ghcr.io/${REPO_LOWER}/cache-${IMAGE_NAME}${CACHE_SUFFIX}-final:latest" \
+              cas-final.tar.zst --best-effort
+          fi
+          rm -f cas-final.tar.zst
 
       - name: Check out the artifact and free the CAS
         env:

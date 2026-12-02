@@ -53,7 +53,7 @@ concurrency:
 jobs:
   # ── Phase 1-3: Plan, core, parallel dependency chunks ────────────────
   multirunner:
-    uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@a3face86dff4d4c82260b5bc59b4fa8fb8cfdd1d  # main  # zizmor: ignore[ref-version-mismatch] pinned to a reviewed main commit; Renovate bumps the digest, so main may be ahead
+    uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@733159224fa4918ebeffddf8812f711550115097  # main  # zizmor: ignore[ref-version-mismatch] pinned to a reviewed main commit; Renovate bumps the digest, so main may be ahead
     permissions:
       contents: read
       packages: write
@@ -174,6 +174,11 @@ jobs:
       # A timed-out chunk still publishes only `:latest`, never its exact-key
       # tag, so nothing is ever marked complete that isn't.
       soft_chunk_budget: true
+      # Chunk archives leave out the objects they restored from core (bst-ci
+      # #135). Each one was a ~30 GB copy of core plus ~3 GB of chunk work,
+      # and build_final downloaded ~322 GB to merge a 98 GB cache: 80-168 min
+      # of "Download and Merge CAS Chunks" on every green nightly.
+      delta_chunk_archives: true
       # 270m (the bst-ci default) does not fit: run 36824268469's chunk3
       # spent 38 min restoring caches, 270 min building, then was cancelled
       # 57 min into pushing its CAS at the 360-minute job limit, so the
@@ -273,7 +278,7 @@ jobs:
   # regress the x86_64 image consumers actually run.
   multirunner_aarch64:
     if: github.event_name == 'workflow_dispatch' && inputs.build_aarch64 == true
-    uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@a3face86dff4d4c82260b5bc59b4fa8fb8cfdd1d  # main  # zizmor: ignore[ref-version-mismatch] pinned to a reviewed main commit; Renovate bumps the digest, so main may be ahead
+    uses: tuna-os/bst-ci/.github/workflows/multirunner-build.yml@733159224fa4918ebeffddf8812f711550115097  # main  # zizmor: ignore[ref-version-mismatch] pinned to a reviewed main commit; Renovate bumps the digest, so main may be ahead
     permissions:
       contents: read
       packages: write
@@ -306,6 +311,11 @@ jobs:
       # certainly exhaust the budget — the same reasoning applies with more
       # force, and it still cannot publish an unsuffixed tag either way.
       soft_chunk_budget: true
+      # Chunk archives leave out the objects they restored from core (bst-ci
+      # #135). Each one was a ~30 GB copy of core plus ~3 GB of chunk work,
+      # and build_final downloaded ~322 GB to merge a 98 GB cache: 80-168 min
+      # of "Download and Merge CAS Chunks" on every green nightly.
+      delta_chunk_archives: true
       # 270m (the bst-ci default) does not fit: run 36824268469's chunk3
       # spent 38 min restoring caches, 270 min building, then was cancelled
       # 57 min into pushing its CAS at the 360-minute job limit, so the
