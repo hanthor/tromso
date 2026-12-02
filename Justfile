@@ -83,8 +83,12 @@ export:
         LABEL_ARGS="${LABEL_ARGS} --label org.opencontainers.image.version=${OCI_IMAGE_VERSION}"
     fi
     DATE_TAG="$(date -u +%Y%m%d)"
+    # --squash-all: podman writes one layer that ends in the two zero blocks of
+    # a tar archive. The BuildStream oci-builder layers do not, and composefs
+    # stops on them with "Unexpected EOF in splitstream" (tromso#600). Chunkify
+    # is skipped (tromso#277), so nothing else rewrites those layers.
     printf 'FROM %s\nRUN sed -i "s/^VERSION_ID=.*/VERSION_ID=\\"%s\\"/" /usr/lib/os-release \\\n    && sed -i "s/^IMAGE_VERSION=.*/IMAGE_VERSION=\\"%s\\"/" /usr/lib/os-release\n' "$IMAGE_ID" "$DATE_TAG" "$DATE_TAG" \
-        | $SUDO_CMD podman build --pull=never --security-opt label=type:unconfined_t ${LABEL_ARGS} -t "{{image_name}}:{{image_tag}}" -f - .
+        | $SUDO_CMD podman build --squash-all --pull=never --security-opt label=type:unconfined_t ${LABEL_ARGS} -t "{{image_name}}:{{image_tag}}" -f - .
     $SUDO_CMD podman rmi "$IMAGE_ID" || true
     echo "==> Export complete: {{image_name}}:{{image_tag}}"
     # Chunkify optimises the image for ostree/composefs distribution but may
